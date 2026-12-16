@@ -122,7 +122,7 @@ textarea::placeholder{color:#595959}
 #pedido .zap{display:block;text-align:center;background:#000;color:#fff;font-size:22px;padding:24px;margin-top:56px}
 #pedido .zap:hover{background:#fff;color:#000}
 .nota{margin-top:16px;max-width:34em;text-wrap:pretty}
-.mao{--h:min(max(680px,92svh),60vw);position:sticky;bottom:0;align-self:end;justify-self:center;height:var(--h);aspect-ratio:1171/2046;container-type:size}
+.mao{--h:min(94svh,60vw);position:relative;align-self:end;justify-self:center;height:var(--h);aspect-ratio:1171/2046;container-type:size}
 .aparelho{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
 .tela{position:absolute;left:35.30%;top:1.31%;width:51.53%;height:63.89%;border-radius:6cqw;overflow:hidden;background:#fff;display:flex;flex-direction:column;font-size:max(13px,2.95cqw);line-height:1.4}
 .quem{display:flex;align-items:center;gap:2cqw;background:#000;color:#fff;padding:3.4cqw 4cqw 2.4cqw;font-size:1.15em}
@@ -158,6 +158,26 @@ footer .revel img{width:auto;height:34px}
 @media(min-width:769px){
 .lista{display:contents}
 .esq p{display:none}
+/* pedido inteiro numa tela só, mockup parado: --e acompanha a altura da tela */
+#pedido{--e:clamp(6px,1.08svh,11px);min-height:100svh}
+#pedido form{align-self:center;padding:calc(var(--e)*4) 0}
+#pedido h2{font-size:min(4.2vw,8svh,84px);margin-bottom:calc(var(--e)*3.6)}
+#pedido fieldset{position:relative}
+#pedido fieldset+fieldset{margin-top:calc(var(--e)*2.8)}
+#pedido legend,#pedido .rot{font-size:clamp(19px,2.7svh,27px);margin-bottom:calc(var(--e)*1.3)}
+#pedido textarea{min-height:0;height:clamp(62px,10.5svh,120px);padding:calc(var(--e)*1.3) 16px;resize:none}
+#pedido .ops{gap:8px}
+#pedido .ops span{font-size:clamp(14px,1.85svh,17px);padding:calc(var(--e)*.95) calc(var(--e)*1.6)}
+#pedido .zap{font-size:clamp(18px,2.3svh,22px);padding:calc(var(--e)*2) 24px;margin-top:calc(var(--e)*3)}
+#pedido .nota{font-size:clamp(14px,1.8svh,17px);margin-top:calc(var(--e)*1.2)}
+}
+/* aviso e tattoo escolhida vão pro lado da pergunta, pra nada empurrar o formulário */
+@media(min-width:1025px){
+#pedido .ref,#erro{position:absolute;right:0;bottom:calc(100% - clamp(19px,2.7svh,27px)*1.1 - 4px);margin:0}
+#pedido .ref{padding:4px 12px 4px 4px;gap:10px;font-size:15px;line-height:1.2}
+#pedido .ref img{width:32px;height:32px}
+#pedido .ref button{padding:4px 0}
+#erro{font-size:14px;line-height:1.2;max-width:26em;text-align:right}
 }
 @media(max-width:768px){
 :root{--lado:28px}
@@ -209,7 +229,7 @@ h2{text-align:center}
 #pedido h2{white-space:normal;font-size:min(11.4vw,44px);margin-bottom:48px}
 #pedido .zap{font-size:20px;margin-top:44px}
 .nota{text-align:center}
-.mao{--h:calc(128vw*1.7472);position:relative;bottom:auto;justify-self:start;left:calc(50% - 128vw*0.6107)}
+.mao{--h:calc(128vw*1.7472);justify-self:start;left:calc(50% - 128vw*0.6107)}
 legend,.rot{font-size:26px}
 fieldset+fieldset{margin-top:44px}
 .ops{gap:8px}
