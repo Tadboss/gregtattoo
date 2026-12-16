@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greg Tattoo | Tatuador em Patos-PB, preto e cinza</title>
+<meta name="description" content="Tattoo em preto e cinza, realismo e lettering no Centro de Patos-PB. Conta a ideia, o tamanho e o lugar do corpo e pede teu orçamento no WhatsApp.">
+<!-- Tirar o noindex só depois de o Greg aprovar o busto e confirmar o WhatsApp -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/aro.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Grenze+Gotisch:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header data-tema="claro">
+  <a href="#topo" aria-label="Greg Tattoo, voltar ao início"><img src="img/logo.svg" alt="Greg Tattoo" width="76" height="75"></a>
+  <a class="bt" href="#pedido">Pedir orçamento</a>
+</header>
+
+<main>
+<!-- 1. Busto: mouse (ou rolagem) revela o desenho -->
+<section id="topo" class="claro" data-tema="claro">
+  <div class="palco">
+    <div class="halo" aria-hidden="true"><img src="img/aro.webp" alt="" width="1000" height="1000"></div>
+    <picture><source media="(max-width:768px)" srcset="img/busto-m.webp"><img class="busto" src="img/busto.webp" width="1800" height="1350" alt="Greg de frente, com tattoos no rosto, no pescoço e no peito"></picture>
+    <canvas id="tinta" aria-hidden="true"></canvas>
+    <div class="esq"><h1>Tua ideia<br>em <i class="g">preto<br>e cinza.</i></h1><p>Realismo e lettering em Patos-PB.</p></div>
+    <div class="dir"><p>Realismo e lettering em Patos-PB. Conta o que tu quer tatuar e pede o orçamento no&nbsp;WhatsApp.</p><a class="bt" href="#pedido">Pedir orçamento</a></div>
+  </div>
+</section>
+
+<!-- 2. Frase -->
+<section id="frase" data-tema="escuro">
+  <p>Tattoo fica pra sempre. Por isso a <i class="g">ideia</i> vem antes da <i class="g">agulha</i>: o que marcar, de que tamanho e em que lugar <span class="junto">do <i class="g">corpo.</i></span></p>
+</section>
+
+<!-- 3. A rolagem apaga a luz -->
+<section id="luz" data-tema="claro">
+  <div class="palco">
+    <h2><span class="a">Quando a agulha liga,</span> <span class="b">o resto apaga.</span></h2>
+    <div class="tira">
+      <div class="par"><img src="img/luz.webp" alt="Greg tatuando um braço com o estúdio aceso" loading="lazy"><img src="img/frente.webp" alt="" loading="lazy"></div>
+      <div class="par"><img src="img/costas-acesa-pb.webp" alt="Greg de costas, tatuando, com a logo na camiseta" loading="lazy"><img src="img/costas-apagada-pb.webp" alt="" loading="lazy"></div>
+      <div class="par"><img src="img/mesa-acesa-pb.webp" alt="Mesa com máquina, tintas e luvas" loading="lazy"><img src="img/mesa-apagada-pb.webp" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Fotos em velocidades diferentes -->
+<section id="mao" class="claro" data-tema="claro">
+  <div class="f1" data-v="60"><img src="img/agulha.webp" width="900" height="1440" alt="Greg de máscara e luva, tatuando de perto" loading="lazy"></div>
+  <div class="f2" data-v="180"><img src="img/costas-cliente.webp" width="900" height="1593" alt="Greg ao lado de um cliente deitado na maca" loading="lazy"></div>
+  <h2>Luva, máscara<br>e <i class="g">mão firme.</i></h2>
+  <div class="f3" data-v="160"><img src="img/lado.webp" width="828" height="1406" alt="Greg de lado, tatuando com a luz na mesa" loading="lazy"></div>
+  <div class="f4" data-v="60"><img src="img/estudio.webp" width="900" height="1200" alt="Estúdio com cadeira, maca, espelho e piso branco" loading="lazy"></div>
+</section>
+
+<!-- 5. Vitrine -->
+<section id="tattoos" data-tema="escuro">
+  <div class="palco"><div class="trilho">
+    <div class="abre"><h2>Qual chega perto da <i class="g">tua?</i></h2><p>Toca numa tattoo e ela já vai junto no teu pedido de&nbsp;orçamento.</p></div>
+    <div class="lista"></div>
+  </div></div>
+</section>
+
+<!-- 5b. Cristo na rolagem -->
+<section id="perto" data-tema="escuro">
+  <div class="palco">
+    <h2>Chega<br><i class="g">mais perto.</i></h2>
+    <canvas width="576" height="1024" role="img" aria-label="Tattoo de Cristo na cruz cobrindo o braço, do detalhe ao braço inteiro"></canvas>
+    <h2 class="longe">Agora olha<br><i class="g">de longe.</i></h2>
+  </div>
+</section>
+
+<!-- 6. Pedido -->
+<section id="pedido" class="azul" data-tema="azul">
+  <h2>Três respostas e teu pedido tá <i class="g">pronto.</i></h2>
+  <form novalidate>
+    <div>
+      <fieldset>
+        <label class="rot" for="ideia">1. Qual é a ideia?</label>
+        <textarea id="ideia" aria-describedby="erro" maxlength="600" placeholder="Ex.: o rosto da minha avó com uma rosa embaixo"></textarea>
+        <div class="ref" hidden><img src="img/t01.webp" alt="" loading="lazy"><span></span><button type="button">Tirar</button></div>
+        <p id="erro" role="alert"></p>
+      </fieldset>
+      <fieldset><legend>2. De que tamanho?</legend><div class="ops" data-n="tamanho"></div></fieldset>
+      <fieldset><legend>3. Em que lugar do corpo?</legend><div class="ops" data-n="lugar"></div></fieldset>
+    </div>
+    <div class="envio">
+      <div class="rot">A mensagem que o Greg recebe</div>
+      <div class="msg"></div>
+      <a class="bt" id="zap" href="https://wa.me/5583999319195" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+      <p>Abre a conversa com tudo escrito, é só enviar. Tem foto de referência? Manda logo em&nbsp;seguida.</p>
+    </div>
+  </form>
+</section>
+
+<!-- 7. Estúdio -->
+<section id="estudio" data-tema="escuro">
+  <div class="onde">
+    <div>
+      <h2>No Centro de <i class="g">Patos.</i></h2>
+      <address>Bossuet Wanderley, 230, sala 203<br>Centro, Patos-PB</address>
+      <div class="lks"><a class="bt" href="https://www.google.com/maps/search/?api=1&query=Bossuet+Wanderley+230+Centro+Patos+PB" target="_blank" rel="noopener">Traçar a rota</a><a href="https://www.instagram.com/gregtattooficial/" target="_blank" rel="noopener">@gregtattooficial</a></div>
+    </div>
+    <div class="aro"><img class="gira" src="img/aro.webp" alt="" loading="lazy"><div><img src="img/caricatura.webp" alt="Caricatura do Greg de boné preto" loading="lazy"></div></div>
+  </div>
+  <div class="chega">
+    <img src="img/fachada.webp" alt="Fachada do prédio com a placa preta Greg Tattoo na varanda" loading="lazy">
+    <iframe title="Mapa do estúdio" loading="lazy" src="https://www.google.com/maps?q=Bossuet+Wanderley+230+Centro+Patos+PB&output=embed"></iframe>
+  </div>
+  <footer><img src="img/logo.svg" alt="Greg Tattoo" width="96" height="95"><a href="#pedido">Pedir orçamento</a></footer>
+</section>
+</main>
+
+<script src="lib/gsap.min.js"></script><script src="lib/ScrollTrigger.min.js"></script><script src="lib/lenis.min.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
