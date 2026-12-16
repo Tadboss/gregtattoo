@@ -64,14 +64,21 @@ pinta();
     for (let i = 1; i <= n; i++) poe(d ? lx + (x - lx) * i / n : x, d ? ly + (y - ly) * i / n : y, Math.min(W * .11, 150) * (.8 + Math.random() * .35));
     lx = x; ly = y; ult = performance.now();
   });
+  // no celular o dedo faz o papel do mouse, até enquanto a página rola
+  const dedo = e => {
+    const r = palco.getBoundingClientRect(), q = e.touches[0], x = q.clientX - r.left, y = q.clientY - r.top, ini = e.type === 'touchstart', d = ini ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(12, Math.ceil(d / 14) || 1);
+    for (let i = 1; i <= n; i++) poe(d ? lx + (x - lx) * i / n : x, d ? ly + (y - ly) * i / n : y, Math.min(W * .2, 130) * (.8 + Math.random() * .35));
+    lx = x; ly = y; ult = performance.now();
+  };
+  palco.addEventListener('touchstart', dedo, { passive: true }); palco.addEventListener('touchmove', dedo, { passive: true });
   new IntersectionObserver(([e]) => vis = e.isIntersecting).observe(palco);
-  if (!calmo) ScrollTrigger.create({ trigger: '#topo', start: 'top top', end: 'bottom bottom', onUpdate: s => { p = s.progress; $('#topo').classList.toggle('azulou', p > .3); } });
+  ScrollTrigger.create({ trigger: '#topo', start: 'top top', end: 'bottom bottom', onUpdate: s => { p = s.progress; $('#topo').classList.toggle('azulou', p > .3); } });
   gsap.ticker.add(() => {
     if (!vis) return;
     const t = performance.now(), ang = calmo ? 0 : t / 90 + p * 120;
     haloImg.style.transform = `rotate(${ang}deg)`;
     // na rolagem o Greg vem pra frente e a coroa quase não sai do lugar: é a diferença que dá o 3D
-    const z = 1 + p * .14, zh = 1 + p * .03;
+    const z = calmo ? 1 : 1 + p * .14, zh = calmo ? 1 : 1 + p * .03;
     busto.style.transform = `translateX(-50%) scale(${z})`; halo.style.transform = `translate(-50%,50%) scale(${zh})`;
     // sem mouse em cima, a mancha passeia sozinha pelo rosto
     if (!calmo && t - ult > 1800 && p < .05 && t - sol > 45) { sol = t; const s = t / 1000; poe(B[0] + B[2] * (.5 + .13 * Math.sin(s * 1.1)), B[1] + B[3] * (.4 + .2 * Math.sin(s * .8 + 1)), B[2] * (.085 + .02 * Math.sin(s * 3))); }
@@ -89,7 +96,7 @@ pinta();
 })();
 
 /* ---------- 2. frase: bloco azul passa e deixa a palavra ---------- */
-if (!calmo) (() => {
+(() => {
   const P = $('#frase p');
   const quebra = n => [...n.childNodes].forEach(x => {
     if (x.nodeType !== 3) return quebra(x);
@@ -119,7 +126,7 @@ if (!calmo) (() => {
 
 /* ---------- 4. fotos em velocidades diferentes ---------- */
 if (!calmo) $$('#mao [data-v]').forEach(e => {
-  const v = () => +e.dataset.v * (cel.matches ? .35 : 1);
+  const v = () => +e.dataset.v * (cel.matches ? .55 : 1);
   gsap.fromTo(e, { y: v }, { y: () => -v(), ease: 'none', scrollTrigger: { trigger: e, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
 });
 
@@ -188,8 +195,8 @@ if (!calmo) $$('#mao [data-v]').forEach(e => {
     const r = sec.getBoundingClientRect(), vh = innerHeight; forca += (alvoForca - forca) * .1; sx += (mx - sx) * .2; sy += (my - sy) * .2;
     const P = pontos(), chave = P.map(p => p[0].toFixed(1) + p[1].toFixed(1)).join() + r.top.toFixed(1) + (forca > .01 ? sx.toFixed(0) + sy.toFixed(0) + forca.toFixed(2) : '');
     const S = amostra(P), fim = S[S.length - 1].L, linha = vh * .82 - r.top;
-    let alvo = fim; if (!calmo) { alvo = 0; for (const s of S) { if (s.topo > linha) break; alvo = s.L; } }
-    const antes = ponta, d = (alvo - ponta) * .085; ponta += Math.abs(d) < .3 ? alvo - ponta : d; if (calmo) ponta = alvo;
+    let alvo = 0; for (const s of S) { if (s.topo > linha) break; alvo = s.L; }
+    const antes = ponta, d = (alvo - ponta) * .085; ponta += Math.abs(d) < .3 ? alvo - ponta : d;
     if (chave === velho && ponta === antes) return; velho = chave;
     const y0 = -r.top - 160, y1 = -r.top + vh + 160;
     c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H);
@@ -200,6 +207,9 @@ if (!calmo) $$('#mao [data-v]').forEach(e => {
   }
   sec.addEventListener('pointermove', e => { if (calmo || e.pointerType === 'touch') return; const r = sec.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (!alvoForca) { sx = mx; sy = my; } alvoForca = 1; });
   sec.addEventListener('pointerleave', () => alvoForca = 0);
+  const dedo = e => { if (calmo) return; const r = sec.getBoundingClientRect(), q = e.touches[0]; mx = q.clientX - r.left; my = q.clientY - r.top; if (!alvoForca) { sx = mx; sy = my; } alvoForca = 1; };
+  sec.addEventListener('touchstart', dedo, { passive: true }); sec.addEventListener('touchmove', dedo, { passive: true });
+  ['touchend', 'touchcancel'].forEach(n => sec.addEventListener(n, () => alvoForca = 0));
   new IntersectionObserver(([e]) => vis = e.isIntersecting, { rootMargin: '20% 0px' }).observe(sec);
   new ResizeObserver(mede).observe(sec); document.fonts.ready.then(mede); mede();
   gsap.ticker.add(desenha);
@@ -218,6 +228,9 @@ gsap.matchMedia().add('(min-width:769px)', () => {
   return () => palco.removeEventListener('focusin', foco);
 });
 
+// no celular a fila de tattoos entra deslizando da direita conforme rola, e depois é arrastar
+if (!calmo) gsap.matchMedia().add('(max-width:768px)', () => { gsap.fromTo('.lista', { x: () => innerWidth * .7 }, { x: 0, ease: 'none', scrollTrigger: { trigger: '.lista', start: 'top 95%', end: 'top 35%', scrub: .3, invalidateOnRefresh: true } }); });
+
 /* ---------- 5b. Cristo quadro a quadro ---------- */
 (() => {
   const N = 60, cv = $('#perto canvas'), c = cv.getContext('2d'), q = []; let at = 0;
@@ -227,7 +240,7 @@ gsap.matchMedia().add('(min-width:769px)', () => {
     for (let i = 0; i < N; i++) { const m = q[i] = new Image(); m.onload = () => { if (i <= at) desenha(); }; m.src = `img/cristo/${num(i)}.webp`; }
   }, { rootMargin: '200% 0px' }).observe(cv);
   ScrollTrigger.create({ trigger: '#perto', start: 'top top', end: 'bottom bottom', onUpdate: s => { const i = Math.round(Math.min(1, s.progress / .85) * (N - 1)); if (i !== at) { at = i; desenha(); } } });
-  if (!calmo) gsap.timeline({ scrollTrigger: { trigger: '#perto', start: 'top top', end: 'bottom bottom', scrub: true } }).fromTo('#perto .longe', { opacity: 0 }, { opacity: 1, duration: .15, ease: 'none' }, .4).to({}, { duration: .45 });
+  gsap.timeline({ scrollTrigger: { trigger: '#perto', start: 'top top', end: 'bottom bottom', scrub: true } }).fromTo('#perto .longe', { opacity: 0 }, { opacity: 1, duration: .15, ease: 'none' }, .4).to({}, { duration: .45 });
 })();
 
 /* ---------- 7. aro girando ---------- */
@@ -248,7 +261,7 @@ function tema() {
   const y = 60; let s = 'escuro';
   for (const e of secs) { const r = e.getBoundingClientRect(); if (r.top <= y && r.bottom > y) s = e.dataset.tema; if (e.id === 'luz' && r.top <= y && r.bottom > y && +getComputedStyle($('#luz .palco')).getPropertyValue('--d') > .5) s = 'escuro'; }
   const a = $('#topo').getBoundingClientRect();
-  if (!calmo && a.bottom > y && -a.top / (a.height - innerHeight) > .72) s = 'azul';
+  if (a.bottom > y && -a.top / (a.height - innerHeight) > .72) s = 'azul';
   cab.dataset.tema = s;
   const pd = $('#pedido').getBoundingClientRect();
   const ed = $('#estudio').getBoundingClientRect(), mao = $('#mao').getBoundingClientRect();

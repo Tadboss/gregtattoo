@@ -188,7 +188,7 @@ h2{text-align:center}
 #mao h2{font-size:13.6vw;padding:14vh 0}
 #mao .f3{grid-column:1/6;margin-top:0}
 #mao .f4{grid-column:6/13;margin-top:12vh}
-#tattoos{padding:14vh 0}
+#tattoos{padding:14vh 0;overflow:clip}
 #tattoos .palco{position:static;height:auto;display:block}
 #tattoos .trilho{display:block;padding:0}
 .abre{width:auto;padding:0 var(--lado);text-align:center}
@@ -225,5 +225,4 @@ footer .revel{order:3;width:100%;justify-content:center;padding-top:24px}
 }
 @media(prefers-reduced-motion:reduce){
 *{transition:none!important}
-#topo{height:100svh}
 }
