@@ -27,8 +27,9 @@ function texto() {
     + (ref !== null ? '\nReferência do site: ' + T[ref][0] : '') + '\nTamanho: ' + (val('tamanho') || '…') + '\nLugar: ' + (val('lugar') || '…');
 }
 function pinta() {
-  $('.msg').textContent = texto();
-  $('#zap').href = `https://wa.me/${ZAP}?text=` + encodeURIComponent(texto().replace(/: …/g, ': ainda não sei'));
+  const m = $('.msg');
+  if (m.textContent !== texto()) { m.textContent = texto(); if (!calmo) m.animate([{ transform: 'scale(.96)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); m.parentNode.scrollTop = 1e5; }
+  $('.zap').href = `https://wa.me/${ZAP}?text=` + encodeURIComponent(texto().replace(/: …/g, ': ainda não sei'));
   const r = $('.ref'); r.hidden = ref === null;
   if (ref !== null) { $('img', r).src = `img/t${num(ref + 1)}.webp`; $('span', r).textContent = T[ref][0]; }
   if (ideia.value.trim() || ref !== null) $('#erro').textContent = '';
@@ -36,7 +37,7 @@ function pinta() {
 $('form').addEventListener('input', pinta);
 $('form').addEventListener('submit', e => e.preventDefault());
 $('.ref button').onclick = () => { ref = null; pinta(); ideia.focus(); };
-$('#zap').addEventListener('click', e => {
+$('.zap').addEventListener('click', e => {
   if (ideia.value.trim() || ref !== null) return;
   e.preventDefault(); $('#erro').textContent = 'Conta a ideia em uma frase pro Greg entender o pedido.'; ideia.focus();
 });
@@ -118,6 +119,88 @@ if (!calmo) $$('#mao [data-v]').forEach(e => {
   gsap.fromTo(e, { y: v }, { y: () => -v(), ease: 'none', scrollTrigger: { trigger: e, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
 });
 
+/* ---------- 4b. arame farpado amarrando as fotos ---------- */
+(() => {
+  const sec = $('#mao'), cv = $('#arame'), c = cv.getContext('2d'), h2 = $('#mao h2'), F = ['.f1', '.f2', '.f3', '.f4'].map(s => $('#mao ' + s));
+  let W, H, k, u, tit, cx, vis = false, ponta = 0, velho = '', mx = -1e4, my = -1e4, forca = 0, alvoForca = 0, sx = 0, sy = 0;
+  function mede() {
+    W = sec.clientWidth; H = sec.clientHeight; u = cel.matches ? .58 : Math.min(1.15, Math.max(.8, W / 1440));
+    k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * H))); cv.width = W * k; cv.height = H * k;
+    const r = document.createRange(); r.selectNodeContents(h2); const a = r.getBoundingClientRect(), s = sec.getBoundingClientRect();
+    tit = { l: a.left - s.left, r: a.right - s.left, t: a.top - s.top, b: a.bottom - s.top };
+    cx = F.map(e => ({ l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight })); velho = '';
+  }
+  // cada foto é presa pelas quinas; o resto do fio contorna o título
+  function pontos() {
+    const [a, b, d, e] = cx.map((q, i) => { const y = q.t + (+gsap.getProperty(F[i], 'y') || 0); return { l: q.l, r: q.l + q.w, t: y, b: y + q.h }; });
+    const x = 34 * u, g = 120 * u, esq = cel.matches ? -30 : Math.min(W * .07, tit.l * .45);
+    return [[-60, a.t + g * 1.6], [a.l - x * .2, a.t + g * .7], [a.l + g, a.t - x], [(a.l + a.r) / 2, a.t - x * 2], [a.r - g, a.t - x], [a.r + x, a.t + g],
+      [a.r * .5 + b.l * .5, Math.max(a.t + g * 2.4, b.t - g * .2)], [b.l - x, b.t + g], [b.l + g, b.t - x], [b.r - g * .3, b.t - x * 2], [b.r + x * 1.8, b.t + g * 1.2], [b.r + x * 1.8, b.b - g * 1.3], [b.r - g, b.b + x],
+      [W * .62, Math.max(b.b, a.b) * .35 + tit.t * .65 - 40 * u], [W * .3, tit.t - 90 * u], [esq, tit.t + (tit.b - tit.t) * .3], [esq + 10 * u, tit.b + 20 * u], [W * .3, tit.b + 95 * u], [W * .5, tit.b + 70 * u],
+      [e.l + g * 1.1, e.t - x], [e.l - x, e.t + g], [(d.r + e.l) / 2, (e.t + g + d.t) / 2 + g * .3], [d.r + x * .4, d.t + g], [d.r - g, d.t - x], [d.l + g, d.t - x], [d.l - x * 1.2, d.t + g], [d.l - x * 1.9, (d.t + d.b) / 2], [d.l - x * 1.2, d.b - g], [d.l + g, d.b + x],
+      [(d.r + e.l) / 2, Math.max(d.b, e.b) + x * 1.6], [e.l + g * .2, e.b + x * 2.2], [(e.l + e.r) / 2, e.b + x * 1.9], [e.r - g * 1.4, e.b + x * 1.7], [e.r + x * .5, e.b - g * .6], [W + 70, e.b - g * 1.5]];
+  }
+  function amostra(P) { // curva suave pelos pontos, em passos de 5 px
+    const S = []; let L = 0, px, py, topo = -1e9;
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, n = Math.max(6, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 5));
+      const d1 = Math.sqrt(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])) || 1, d2 = Math.sqrt(Math.hypot(p2[0] - p1[0], p2[1] - p1[1])) || 1, d3 = Math.sqrt(Math.hypot(p3[0] - p2[0], p3[1] - p2[1])) || 1;
+      const tg = j => { const v1 = (p1[j] - p0[j]) / d1 - (p2[j] - p0[j]) / (d1 + d2) + (p2[j] - p1[j]) / d2, v2 = (p2[j] - p1[j]) / d2 - (p3[j] - p1[j]) / (d2 + d3) + (p3[j] - p2[j]) / d3; return [v1 * d2, v2 * d2]; };
+      const [ax, bx] = tg(0), [ay, by] = tg(1);
+      for (let m = 0; m < n; m++) {
+        const t = m / n, t2 = t * t, t3 = t2 * t, A = 2 * t3 - 3 * t2 + 1, B = t3 - 2 * t2 + t, C = 3 * t2 - 2 * t3, D = t3 - t2;
+        let x = A * p1[0] + B * ax + C * p2[0] + D * bx, y = A * p1[1] + B * ay + C * p2[1] + D * by;
+        if (px !== undefined) L += Math.hypot(x - px, y - py); px = x; py = y; topo = Math.max(topo, y);
+        if (forca > .01) { const dx = x - sx, dy = y - sy, q = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - q / 170); x += dx / q * f * f * 46 * forca; y += dy / q * f * f * 46 * forca; }
+        S.push({ x, y, L, topo });
+      }
+    }
+    for (let i = 0; i < S.length; i++) { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)]; S[i].a = Math.atan2(b.y - a.y, b.x - a.x); }
+    return S;
+  }
+  // farpa igual à da logo: rolinho com duas pontas em cada lado
+  const farpa = new Path2D('M-30-6Q-30-15-23-15Q-18-15-18-11Q-17-18-11-18Q-6-18-6-13Q-5-19 1-19Q6-19 6-13Q7-18 13-18Q18-18 18-11Q19-15 24-15Q30-15 30-6L30 6Q30 15 23 15Q18 15 18 11Q17 18 11 18Q6 18 6 13Q5 19-1 19Q-6 19-6 13Q-7 18-13 18Q-18 18-18 11Q-19 15-24 15Q-30 15-30 6ZM15-10L30-60L33-58L29-8ZM-29-6L-58-30L-56-33L-20-13ZM-15 10L-30 60L-33 58L-29 8ZM29 6L58 30L56 33L20 13Z');
+  function fio(S, ate, cor, extra, y0, y1) {
+    c.strokeStyle = c.fillStyle = cor; c.lineCap = c.lineJoin = 'round'; c.lineWidth = 5.5 * u + extra;
+    const PASSO = 210 * u;
+    for (const lado of [1, -1]) {
+      c.beginPath(); let solto = true;
+      for (const s of S) {
+        if (s.L > ate) break; if (s.y < y0 || s.y > y1) { solto = true; continue; }
+        const o = lado * 7 * u * Math.cos(s.L / PASSO * Math.PI * 2), x = s.x - Math.sin(s.a) * o, y = s.y + Math.cos(s.a) * o;
+        solto ? c.moveTo(x, y) : c.lineTo(x, y); solto = false;
+      }
+      c.stroke();
+    }
+    let n = 1;
+    for (const s of S) {
+      if (s.L < n * PASSO) continue; n++; if (s.L > ate) break; if (s.y < y0 || s.y > y1) continue;
+      const e = Math.min(1, (ate - s.L) / (90 * u)), z = u * .8 * (e < 1 ? e * (1.6 - .6 * e) : 1); // a farpa brota quando o fio passa
+      c.save(); c.translate(s.x, s.y); c.rotate(s.a + (1 - e) * 1.6); c.scale(z, z); c.fill(farpa); if (extra) { c.lineWidth = extra / z; c.stroke(farpa); } c.restore();
+    }
+  }
+  function desenha() {
+    if (!vis || !W) return;
+    const r = sec.getBoundingClientRect(), vh = innerHeight; forca += (alvoForca - forca) * .1; sx += (mx - sx) * .2; sy += (my - sy) * .2;
+    const P = pontos(), chave = P.map(p => p[0].toFixed(1) + p[1].toFixed(1)).join() + r.top.toFixed(1) + (forca > .01 ? sx.toFixed(0) + sy.toFixed(0) + forca.toFixed(2) : '');
+    const S = amostra(P), fim = S[S.length - 1].L, linha = vh * .82 - r.top;
+    let alvo = fim; if (!calmo) { alvo = 0; for (const s of S) { if (s.topo > linha) break; alvo = s.L; } }
+    const antes = ponta, d = (alvo - ponta) * .085; ponta += Math.abs(d) < .3 ? alvo - ponta : d; if (calmo) ponta = alvo;
+    if (chave === velho && ponta === antes) return; velho = chave;
+    const y0 = -r.top - 160, y1 = -r.top + vh + 160;
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H);
+    fio(S, ponta, '#000', 0, y0, y1);
+    // em cima das fotos o fio fica branco com contorno preto, pra aparecer na clara e na escura
+    c.save(); c.beginPath(); cx.forEach((q, i) => c.rect(q.l, q.t + (+gsap.getProperty(F[i], 'y') || 0), q.w, q.h)); c.clip();
+    fio(S, ponta, '#000', 5 * u, y0, y1); fio(S, ponta, '#fff', 0, y0, y1); c.restore();
+  }
+  sec.addEventListener('pointermove', e => { if (calmo || e.pointerType === 'touch') return; const r = sec.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (!alvoForca) { sx = mx; sy = my; } alvoForca = 1; });
+  sec.addEventListener('pointerleave', () => alvoForca = 0);
+  new IntersectionObserver(([e]) => vis = e.isIntersecting, { rootMargin: '20% 0px' }).observe(sec);
+  new ResizeObserver(mede).observe(sec); document.fonts.ready.then(mede); mede();
+  gsap.ticker.add(desenha);
+})();
+
 /* ---------- 5. vitrine: no PC a rolagem empurra, no celular é arrastar ---------- */
 gsap.matchMedia().add('(min-width:769px)', () => {
   const t = $('.trilho'), palco = $('#tattoos .palco'), d = () => t.scrollWidth - innerWidth;
@@ -155,8 +238,8 @@ function tema() {
   if (!calmo && a.bottom > y && -a.top / (a.height - innerHeight) > .72) s = 'azul';
   cab.dataset.tema = s;
   const pd = $('#pedido').getBoundingClientRect();
-  const ed = $('#estudio').getBoundingClientRect();
-  cab.classList.toggle('limpo', (pd.top < -60 && pd.bottom > y) || ed.top < -60);
+  const ed = $('#estudio').getBoundingClientRect(), mao = $('#mao').getBoundingClientRect();
+  cab.classList.toggle('limpo', (pd.top < -60 && pd.bottom > y) || ed.top < -60 || (cel.matches && mao.top < 90 && mao.bottom > 0));
   cab.classList.toggle('some', scrollY < innerHeight * .95 || (pd.top < innerHeight * .4 && pd.bottom > 200));
 }
 gsap.ticker.add(tema);

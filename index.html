@@ -50,6 +50,7 @@
 
 <!-- 4. Fotos em velocidades diferentes -->
 <section id="mao" class="claro" data-tema="claro">
+  <canvas id="arame" aria-hidden="true"></canvas>
   <div class="f1" data-v="60"><img src="img/agulha.webp" width="900" height="1440" alt="Greg de máscara e luva, tatuando de perto" loading="lazy"></div>
   <div class="f2" data-v="180"><img src="img/costas-cliente.webp" width="900" height="1593" alt="Greg ao lado de um cliente deitado na maca" loading="lazy"></div>
   <h2>Luva, máscara<br>e <i class="g">mão firme.</i></h2>
@@ -76,25 +77,27 @@
 
 <!-- 6. Pedido -->
 <section id="pedido" class="azul" data-tema="azul">
-  <h2>Três respostas e teu pedido tá <i class="g">pronto.</i></h2>
   <form novalidate>
-    <div>
-      <fieldset>
-        <label class="rot" for="ideia">1. Qual é a ideia?</label>
-        <textarea id="ideia" aria-describedby="erro" maxlength="600" placeholder="Ex.: o rosto da minha avó com uma rosa embaixo"></textarea>
-        <div class="ref" hidden><img src="img/t01.webp" alt="" loading="lazy"><span></span><button type="button">Tirar</button></div>
-        <p id="erro" role="alert"></p>
-      </fieldset>
-      <fieldset><legend>2. De que tamanho?</legend><div class="ops" data-n="tamanho"></div></fieldset>
-      <fieldset><legend>3. Em que lugar do corpo?</legend><div class="ops" data-n="lugar"></div></fieldset>
-    </div>
-    <div class="envio">
-      <div class="rot">A mensagem que o Greg recebe</div>
-      <div class="msg"></div>
-      <a class="bt" id="zap" href="https://wa.me/5583999319195" target="_blank" rel="noopener">Mandar no WhatsApp</a>
-      <p>Abre a conversa com tudo escrito, é só enviar. Tem foto de referência? Manda logo em&nbsp;seguida.</p>
-    </div>
+    <h2>Três respostas e teu pedido tá <i class="g">pronto.</i></h2>
+    <fieldset>
+      <label class="rot" for="ideia">1. Qual é a ideia?</label>
+      <textarea id="ideia" aria-describedby="erro" maxlength="600" placeholder="Ex.: o rosto da minha avó com uma rosa embaixo"></textarea>
+      <div class="ref" hidden><img src="img/t01.webp" alt="" loading="lazy"><span></span><button type="button">Tirar</button></div>
+      <p id="erro" role="alert"></p>
+    </fieldset>
+    <fieldset><legend>2. De que tamanho?</legend><div class="ops" data-n="tamanho"></div></fieldset>
+    <fieldset><legend>3. Em que lugar do corpo?</legend><div class="ops" data-n="lugar"></div></fieldset>
+    <a class="bt zap" href="https://wa.me/5583999319195" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+    <p class="nota">Abre a conversa com tudo escrito, é só enviar. Tem foto de referência? Manda logo em&nbsp;seguida.</p>
   </form>
+  <div class="mao">
+    <div class="tela" role="group" aria-label="Prévia da mensagem que o Greg recebe">
+      <div class="quem"><img src="img/logo.svg" alt="" width="76" height="75"><b>Greg Tattoo</b></div>
+      <div class="conversa"><div class="msg"></div></div>
+      <div class="barra" aria-hidden="true"><span>Mensagem</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 20V5M5 12l7-7 7 7"/></svg></div>
+    </div>
+    <img class="aparelho" src="img/celular.webp" width="1100" height="1922" alt="Mão de luva preta e braço tatuado segurando um celular" loading="lazy">
+  </div>
 </section>
 
 <!-- 7. Estúdio -->
