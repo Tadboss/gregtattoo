@@ -52,6 +52,7 @@ pinta();
   let W, H, k, B, A, p = 0, pts = [], ult = -1e9, sol = 0, vis = true, lx, ly;
   function mede() {
     k = Math.min(devicePixelRatio || 1, 1.5); W = palco.clientWidth; H = palco.clientHeight; cv.width = W * k; cv.height = H * k;
+    busto.style.transform = halo.style.transform = ''; // mede sem o zoom da rolagem
     const r = palco.getBoundingClientRect(), b = busto.getBoundingClientRect(), a = halo.getBoundingClientRect();
     B = [b.left - r.left, b.top - r.top, b.width, b.height]; A = [a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, a.width];
   }
@@ -69,6 +70,9 @@ pinta();
     if (!vis) return;
     const t = performance.now(), ang = calmo ? 0 : t / 90 + p * 120;
     haloImg.style.transform = `rotate(${ang}deg)`;
+    // na rolagem o Greg vem pra frente e a coroa quase não sai do lugar: é a diferença que dá o 3D
+    const z = 1 + p * .14, zh = 1 + p * .03;
+    busto.style.transform = `translateX(-50%) scale(${z})`; halo.style.transform = `translate(-50%,50%) scale(${zh})`;
     // sem mouse em cima, a mancha passeia sozinha pelo rosto
     if (!calmo && t - ult > 1800 && p < .05 && t - sol > 45) { sol = t; const s = t / 1000; poe(B[0] + B[2] * (.5 + .13 * Math.sin(s * 1.1)), B[1] + B[3] * (.4 + .2 * Math.sin(s * .8 + 1)), B[2] * (.085 + .02 * Math.sin(s * 3))); }
     c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
@@ -79,8 +83,8 @@ pinta();
     for (const q of pts) { const i = Math.max(0, t - q.t), a = i / VIDA, r = q.r * Math.min(1, i / 90) * (1 - a * a); c.moveTo(q.x + r, q.y); c.arc(q.x, q.y, r, 0, 7); }
     if (cheio) { const x = B[0] + B[2] / 2, y = B[1] + B[3] * .4, r = cheio * Math.hypot(W, H); c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); }
     c.fill(); c.globalCompositeOperation = 'source-atop';
-    if (aro.naturalWidth) { c.save(); c.translate(A[0], A[1]); c.rotate(ang * Math.PI / 180); c.drawImage(aro, -A[2] / 2, -A[2] / 2, A[2], A[2]); c.restore(); }
-    if (des.naturalWidth) c.drawImage(des, ...B);
+    if (aro.naturalWidth) { c.save(); c.translate(A[0], A[1]); c.rotate(ang * Math.PI / 180); c.scale(zh, zh); c.drawImage(aro, -A[2] / 2, -A[2] / 2, A[2], A[2]); c.restore(); }
+    if (des.naturalWidth) c.drawImage(des, B[0] - B[2] * (z - 1) / 2, B[1] - B[3] * (cel.matches ? .07 : .6) * (z - 1), B[2] * z, B[3] * z);
   });
 })();
 

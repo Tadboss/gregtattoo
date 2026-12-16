@@ -29,16 +29,17 @@ header.some .bt{opacity:0;visibility:hidden}
 
 /* 1. busto */
 #topo{height:200vh;height:200svh}
-#topo .palco{background:#fff;--alt:min(88svh,72vw)}
+#topo .palco{background:#fff;--alt:min(88svh,72vw);--h:clamp(40px,min(5.1vw,9.4svh),92px);--larg:min(20vw,290px);--vao:calc(50% - var(--alt)*.33 - clamp(28px,6vw - 32px,72px))}
 .busto,#tinta{position:absolute}
-.busto{height:var(--alt);width:auto;max-width:none;aspect-ratio:1800/1350;left:50%;bottom:0;transform:translateX(-50%)}
+.busto{height:var(--alt);width:auto;max-width:none;aspect-ratio:1800/1350;left:50%;bottom:0;transform:translateX(-50%);transform-origin:50% 60%;will-change:transform}
 .halo{position:absolute;left:50%;bottom:calc(var(--alt)*.63);width:calc(var(--alt)*.66);transform:translate(-50%,50%)}
 .halo img{width:100%;height:auto;filter:invert(1)}
 #tinta{inset:0;width:100%;height:100%;pointer-events:none}
 .dir,.esq{position:absolute;z-index:2;top:27svh}
-.esq{left:var(--lado)}
-h1{font-size:clamp(40px,min(5.1vw,9.4svh),92px)}
-.dir{right:var(--lado);width:min(20vw,290px)}
+/* textos encostam na coroa de arame, não na borda da tela (4.3 = largura do título em em) */
+.esq{left:max(var(--lado),calc(var(--vao) - var(--h)*4.3))}
+h1{font-size:var(--h)}
+.dir{right:max(var(--lado),calc(var(--vao) - var(--larg)));width:var(--larg)}
 #topo.azulou .dir .bt{background:#000;color:#fff}
 .dir p{margin-bottom:24px;text-wrap:pretty}
 
@@ -165,6 +166,7 @@ header>*{top:16px}
 header img{width:60px;height:59px}
 header .bt{font-size:15px;padding:13px 16px}
 #topo .palco{--alt:min(58svh,132vw)}
+.busto{transform-origin:50% 7%} /* cresce do topo da cabeça pra não invadir o texto; igual ao .07 do site.js */
 .esq{top:92px;left:20px;right:20px;text-align:center}
 .esq p{margin-top:14px}
 h1{font-size:min(13.6vw,7.4svh)}
