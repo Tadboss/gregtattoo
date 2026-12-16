@@ -1,4 +1,4 @@
-:root{--azul:#5CC8FF;--lado:32px;--got:"Grenze Gotisch",serif}
+:root{--azul:#5CC8FF;--lado:clamp(32px,8vw,200px);--got:"Grenze Gotisch",serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font:500 18px/1.5 Archivo,sans-serif;background:#000;color:#fff;overflow-x:clip}
@@ -37,9 +37,9 @@ header.some .bt{opacity:0;visibility:hidden}
 #tinta{inset:0;width:100%;height:100%;pointer-events:none}
 .dir,.esq{position:absolute;z-index:2;top:27svh}
 /* textos encostam na coroa de arame, não na borda da tela (4.3 = largura do título em em) */
-.esq{left:max(var(--lado),calc(var(--vao) - var(--h)*4.3))}
+.esq{left:max(32px,calc(var(--vao) - var(--h)*4.3))}
 h1{font-size:var(--h)}
-.dir{right:max(var(--lado),calc(var(--vao) - var(--larg)));width:var(--larg)}
+.dir{right:max(32px,calc(var(--vao) - var(--larg)));width:var(--larg)}
 #topo.azulou .dir .bt{background:#000;color:#fff}
 .dir p{margin-bottom:24px;text-wrap:pretty}
 
@@ -94,7 +94,7 @@ h1{font-size:var(--h)}
 
 /* 5b. cristo */
 #perto{height:320vh}
-#perto .palco{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(20px,2.8vw,40px);padding:0 var(--lado)}
+#perto .palco{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(20px,2.8vw,40px);padding:0 min(var(--lado),5vw)}
 #perto canvas{height:min(100svh,64vw);width:auto;aspect-ratio:576/1024}
 #perto h2{font-size:clamp(32px,4vw,84px);white-space:nowrap}
 #perto h2:first-child{text-align:right}
@@ -102,7 +102,7 @@ h1{font-size:var(--h)}
 /* 6. pedido */
 #pedido{background:var(--azul);color:#000;padding:0 var(--lado);display:grid;grid-template-columns:1.25fr 1fr;gap:64px}
 #pedido form{padding:140px 0 120px}
-#pedido h2{max-width:9.5em;margin-bottom:72px}
+#pedido h2{font-size:clamp(44px,5.6vw,96px);max-width:9.5em;margin-bottom:72px}
 fieldset{border:0;min-width:0}
 fieldset+fieldset{margin-top:56px}
 legend,.rot{display:block;font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-.02em;margin-bottom:20px;text-wrap:balance}
@@ -122,7 +122,7 @@ textarea::placeholder{color:#595959}
 #pedido .zap{display:block;text-align:center;background:#000;color:#fff;font-size:22px;padding:24px;margin-top:56px}
 #pedido .zap:hover{background:#fff;color:#000}
 .nota{margin-top:16px;max-width:34em;text-wrap:pretty}
-.mao{--h:min(max(680px,92svh),70vw);position:sticky;bottom:0;align-self:end;justify-self:center;height:var(--h);aspect-ratio:1171/2046;container-type:size}
+.mao{--h:min(max(680px,92svh),60vw);position:sticky;bottom:0;align-self:end;justify-self:center;height:var(--h);aspect-ratio:1171/2046;container-type:size}
 .aparelho{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
 .tela{position:absolute;left:35.30%;top:1.31%;width:51.53%;height:63.89%;border-radius:6cqw;overflow:hidden;background:#fff;display:flex;flex-direction:column;font-size:max(13px,2.95cqw);line-height:1.4}
 .quem{display:flex;align-items:center;gap:2cqw;background:#000;color:#fff;padding:3.4cqw 4cqw 2.4cqw;font-size:1.15em}
@@ -160,17 +160,17 @@ footer .revel img{width:auto;height:34px}
 .esq p{display:none}
 }
 @media(max-width:768px){
-:root{--lado:20px}
+:root{--lado:28px}
 body{font-size:17px}
 header>*{top:16px}
 header img{width:60px;height:59px}
 header .bt{font-size:15px;padding:13px 16px}
 #topo .palco{--alt:min(58svh,132vw)}
 .busto{transform-origin:50% 7%} /* cresce do topo da cabeça pra não invadir o texto; igual ao .07 do site.js */
-.esq{top:92px;left:20px;right:20px;text-align:center}
+.esq{top:92px;left:var(--lado);right:var(--lado);text-align:center}
 .esq p{margin-top:14px}
 h1{font-size:min(13.6vw,7.4svh)}
-.dir{top:auto;bottom:24px;left:20px;right:20px;width:auto}
+.dir{top:auto;bottom:24px;left:var(--lado);right:var(--lado);width:auto}
 .dir p{display:none}
 .dir .bt{display:block;text-align:center;font-size:18px;padding:19px}
 #frase{padding:18vh var(--lado)}
@@ -182,7 +182,7 @@ h2{text-align:center}
 #luz h2 span{display:block}
 .tira{grid-template-columns:3fr 2fr}
 .tira .par:first-child{display:none}
-#mao{padding:14vh 20px;column-gap:12px}
+#mao{padding:14vh var(--lado);column-gap:12px}
 #mao .f1{grid-column:1/8}
 #mao .f2{grid-column:8/13;margin-top:18vh}
 #mao h2{font-size:13.6vw;padding:14vh 0}
@@ -191,9 +191,9 @@ h2{text-align:center}
 #tattoos{padding:14vh 0}
 #tattoos .palco{position:static;height:auto;display:block}
 #tattoos .trilho{display:block;padding:0}
-.abre{width:auto;padding:0 20px;text-align:center}
+.abre{width:auto;padding:0 var(--lado);text-align:center}
 .abre p{margin-inline:auto}
-.lista{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px 20px 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.lista{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px var(--lado) 16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .lista::-webkit-scrollbar{display:none}
 .peca{scroll-snap-align:center;width:76vw}
 .peca img{width:76vw;height:100vw;object-fit:cover}
@@ -205,7 +205,7 @@ h2{text-align:center}
 #perto h2:last-child{align-self:start}
 #pedido{display:block;overflow:clip}
 #pedido form{padding:104px 0 56px}
-#pedido h2{margin-bottom:48px}
+#pedido h2{font-size:min(11.4vw,44px);margin-bottom:48px}
 #pedido .zap{font-size:20px;margin-top:44px}
 .nota{text-align:center}
 .mao{--h:calc(128vw*1.7472);position:relative;bottom:auto;justify-self:start;left:calc(50% - 128vw*0.6107)}
@@ -213,7 +213,7 @@ legend,.rot{font-size:26px}
 fieldset+fieldset{margin-top:44px}
 .ops{gap:8px}
 .ops span{padding:12px 15px;font-size:16px}
-#estudio{padding:104px 20px 32px}
+#estudio{padding:104px var(--lado) 32px}
 .onde{grid-template-columns:1fr;gap:56px;text-align:center}
 .onde address{font-size:19px}
 .lks{justify-content:center}

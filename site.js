@@ -235,6 +235,15 @@ if (!calmo) gsap.to('.gira', { rotation: 360, ease: 'none', scrollTrigger: { tri
 
 /* ---------- cor do topo fixo ---------- */
 const cab = $('header'), secs = $$('section[data-tema]');
+// logo e botão fixos somem quando um título passa por baixo deles
+const titulos = $$('h1,h2').map(t => { const r = document.createRange(); r.selectNodeContents(t); return [t, r]; });
+function tampa(e) {
+  const a = e.getBoundingClientRect(), f = 12;
+  return titulos.some(([t, r]) => {
+    const b = t.getBoundingClientRect(); if (b.top > a.bottom + 40 || b.bottom < a.top - 40) return false;
+    return [...r.getClientRects()].some(c => c.left < a.right + f && c.right > a.left - f && c.top < a.bottom + f && c.bottom > a.top - f);
+  });
+}
 function tema() {
   const y = 60; let s = 'escuro';
   for (const e of secs) { const r = e.getBoundingClientRect(); if (r.top <= y && r.bottom > y) s = e.dataset.tema; if (e.id === 'luz' && r.top <= y && r.bottom > y && +getComputedStyle($('#luz .palco')).getPropertyValue('--d') > .5) s = 'escuro'; }
@@ -243,8 +252,8 @@ function tema() {
   cab.dataset.tema = s;
   const pd = $('#pedido').getBoundingClientRect();
   const ed = $('#estudio').getBoundingClientRect(), mao = $('#mao').getBoundingClientRect();
-  cab.classList.toggle('limpo', (pd.top < -60 && pd.bottom > y) || ed.top < -60 || (cel.matches && mao.top < 90 && mao.bottom > 0));
-  cab.classList.toggle('some', scrollY < innerHeight * .95 || (pd.top < innerHeight * .4 && pd.bottom > 200));
+  cab.classList.toggle('limpo', (pd.top < -10 && pd.bottom > y) || ed.top < -10 || (cel.matches && mao.top < 90 && mao.bottom > 0) || tampa(cab.children[0]));
+  cab.classList.toggle('some', scrollY < innerHeight * .95 || (pd.top < innerHeight * .4 && pd.bottom > 200) || tampa(cab.children[1]));
 }
 gsap.ticker.add(tema);
 addEventListener('load', () => ScrollTrigger.refresh());
