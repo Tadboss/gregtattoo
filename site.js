@@ -46,12 +46,14 @@ pinta();
 
 /* ---------- 1. busto: a mancha azul mostra o desenho ---------- */
 (() => {
-  const palco = $('#topo .palco'), cv = $('#tinta'), c = cv.getContext('2d'), busto = $('.busto'), halo = $('.halo'), haloImg = $('.halo img');
+  const palco = $('#topo .palco'), cv = $('#tinta'), busto = $('.busto'), halo = $('.halo'), haloImg = $('.halo img');
   const des = new Image(), aro = new Image(); des.src = cel.matches ? 'img/desenho-m.webp' : 'img/desenho.webp'; aro.src = 'img/aro.webp';
+  let c = cv.getContext('2d'); const fc = document.createElement('canvas'), f = fc.getContext('2d');
+  const macio = document.createElement('canvas'); { macio.width = macio.height = 200; const g = macio.getContext('2d'), m = g.createRadialGradient(100, 100, 0, 100, 100, 100); m.addColorStop(.7, '#000'); m.addColorStop(1, '#0000'); g.fillStyle = m; g.fillRect(0, 0, 200, 200); }
   const VIDA = 1900, curva = gsap.parseEase('power2.in');
   let W, H, k, B, A, p = 0, pts = [], ult = -1e9, sol = 0, vis = true, lx, ly;
   function mede() {
-    k = Math.min(devicePixelRatio || 1, 1.5); W = palco.clientWidth; H = palco.clientHeight; cv.width = W * k; cv.height = H * k;
+    k = Math.min(devicePixelRatio || 1, 1.5); W = palco.clientWidth; H = palco.clientHeight; cv.width = fc.width = W * k; cv.height = fc.height = H * k;
     busto.style.transform = halo.style.transform = ''; // mede sem o zoom da rolagem
     const r = palco.getBoundingClientRect(), b = busto.getBoundingClientRect(), a = halo.getBoundingClientRect();
     B = [b.left - r.left, b.top - r.top, b.width, b.height]; A = [a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, a.width];
@@ -76,8 +78,7 @@ pinta();
   let pingos = [], cont = 0;
   const poe = (x, y, r) => {
     const t = performance.now(); pts.push({ x, y, r: r * 1.45, t, n: cont++, g: Math.random() * 6.283 });
-    // de vez em quando a tinta acumula e escorre
-    if (!calmo && pingos.length < 24 && Math.random() < .5) pingos.push({ x: x + (Math.random() - .5) * r * .9, y: y + r * .4, l: r * (1.1 + Math.random() * 1.6), w: 3 + Math.random() * 5, t });
+    if (!calmo && pingos.length < 20 && Math.random() < .42) { const px = x + (Math.random() - .5) * r * .9; if (!pingos.some(q => Math.abs(q.x - px) < r * .14)) pingos.push({ x: px, y: y + r * .25, l: r * (.9 + Math.random() ** 1.5 * 2), w: r * (.018 + Math.random() * .026), d: 1300 + Math.random() * 1300, t }); }
   };
   palco.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
@@ -108,23 +109,36 @@ pinta();
     c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
     pts = pts.filter(q => t - q.t < VIDA);
     const cheio = curva(Math.min(1, p / .85));
-    pingos = pingos.filter(q => t - q.t < VIDA * 1.25);
+    pingos = pingos.filter(q => t - q.t < 3300);
     if (!pts.length && !pingos.length && !cheio) return;
-    c.fillStyle = '#5CC8FF'; c.beginPath();
-    if (cheio) { const x = B[0] + B[2] / 2, y = B[1] + B[3] * .4, r = cheio * Math.hypot(W, H); c.arc(x, y, r, 0, 7); c.fill();
-      // a borda do azul que cresce na rolagem também é spray
-      const s = Math.min(230, r * .6), N = 44; for (let i = 0; i < N; i++) { const a = i / N * 6.283, jx = x + Math.cos(a) * r, jy = y + Math.sin(a) * r; if (jx > -s && jx < W + s && jy > -s && jy < H + s) jato(jx, jy, s * (.8 + (i * 7 % 5) * .08), i, i * 2.4, 0); }
+    const dB = [B[0] - B[2] * (z - 1) / 2, B[1] - B[3] * (cel.matches ? .07 : .6) * (z - 1), B[2] * z, B[3] * z];
+    const anel = q => { if (!aro.naturalWidth) return; q.save(); q.translate(A[0], A[1]); q.rotate(ang * Math.PI / 180); q.scale(zh, zh); q.drawImage(aro, -A[2] / 2, -A[2] / 2, A[2], A[2]); q.restore(); };
+    const tinta = () => {
+      for (const q of pts) { const i = Math.max(0, t - q.t); jato(q.x, q.y, q.r * (.55 + .45 * Math.min(1, i / 110)), q.n, q.g, Math.min(FASES - 1, Math.floor(Math.max(0, i / VIDA - .3) / .7 * FASES))); }
+      c.fillStyle = '#5CC8FF';
+      for (const q of pingos) {
+        const i = t - q.t, desce = 1 - Math.pow(1 - Math.min(1, i / q.d), 2.2), seca = Math.max(0, (i - 1200) / 2000), abre = Math.max(0, 1 - seca * 3.5), y1 = q.y + q.l * desce, y0 = q.y + (y1 - q.y) * Math.min(1, seca), w = q.w * Math.max(.1, 1 - seca * .6), g = w * 1.5, boca = Math.min(w * 9, (y1 - y0) * .6);
+        c.beginPath(); c.moveTo(q.x - w * 2.2 * abre, y0); c.quadraticCurveTo(q.x - w, y0 + boca * .4, q.x - w, y0 + boca); c.lineTo(q.x - w * .85, y1 - g * 2);
+        c.quadraticCurveTo(q.x - g, y1 - g, q.x - g, y1); c.arc(q.x, y1, g, Math.PI, 0, true); c.quadraticCurveTo(q.x + g, y1 - g, q.x + w * .85, y1 - g * 2);
+        c.lineTo(q.x + w, y0 + boca); c.quadraticCurveTo(q.x + w, y0 + boca * .4, q.x + w * 2.2 * abre, y0); c.fill();
+      }
+    };
+    tinta();
+    c.globalCompositeOperation = 'source-atop'; anel(c);
+    c.globalCompositeOperation = 'destination-out'; if (busto.naturalWidth) c.drawImage(busto, ...dB); // a tinta fica na parede, atrás dele
+    if (pts.length && des.naturalWidth) { // o rosto vira desenho com borda macia, sem pontinho
+      f.setTransform(k, 0, 0, k, 0, 0); f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, W, H);
+      for (const q of pts) { const i = Math.max(0, t - q.t) / VIDA, r = q.r * .8 * Math.min(1, i * 14) * (1 - Math.max(0, i - .3) / .7); if (r > 1) f.drawImage(macio, q.x - r, q.y - r, r * 2, r * 2); }
+      f.globalCompositeOperation = 'source-in'; f.drawImage(des, ...dB);
+      c.globalCompositeOperation = 'source-over'; c.drawImage(fc, 0, 0, W, H);
     }
-    for (const q of pts) { const i = Math.max(0, t - q.t); jato(q.x, q.y, q.r * (.55 + .45 * Math.min(1, i / 110)), q.n, q.g, Math.min(FASES - 1, Math.floor(Math.max(0, i / VIDA - .3) / .7 * FASES))); }
-    c.strokeStyle = '#5CC8FF'; c.lineCap = 'round';
-    for (const q of pingos) {
-      const i = (t - q.t) / VIDA, desce = 1 - Math.pow(1 - Math.min(1, i / .8), 3), seca = Math.max(0, (i - .75) / .5), y1 = q.y + q.l * desce, y0 = q.y + (y1 - q.y) * seca;
-      c.lineWidth = q.w * (1 - seca * .6); c.beginPath(); c.moveTo(q.x, y0); c.lineTo(q.x, y1); c.stroke();
-      c.beginPath(); c.arc(q.x, y1, q.w * .85 * (1 - seca), 0, 7); c.fill();
+    if (cheio) { // rolagem: igual em todas
+      const C0 = c; c = f; c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+      const x = B[0] + B[2] / 2, y = B[1] + B[3] * .4, r = cheio * Math.hypot(W, H), s = Math.min(230, r * .6), N = 44; c.fillStyle = '#5CC8FF'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      for (let i = 0; i < N; i++) { const a = i / N * 6.283, jx = x + Math.cos(a) * r, jy = y + Math.sin(a) * r; if (jx > -s && jx < W + s && jy > -s && jy < H + s) jato(jx, jy, s * (.8 + (i * 7 % 5) * .08), i, i * 2.4, 0); }
+      c.globalCompositeOperation = 'source-atop'; anel(c); if (des.naturalWidth) c.drawImage(des, ...dB);
+      c = C0; c.globalCompositeOperation = 'source-over'; c.drawImage(fc, 0, 0, W, H);
     }
-    c.globalCompositeOperation = 'source-atop';
-    if (aro.naturalWidth) { c.save(); c.translate(A[0], A[1]); c.rotate(ang * Math.PI / 180); c.scale(zh, zh); c.drawImage(aro, -A[2] / 2, -A[2] / 2, A[2], A[2]); c.restore(); }
-    if (des.naturalWidth) c.drawImage(des, B[0] - B[2] * (z - 1) / 2, B[1] - B[3] * (cel.matches ? .07 : .6) * (z - 1), B[2] * z, B[3] * z);
   });
 })();
 
