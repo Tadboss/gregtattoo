@@ -48,7 +48,7 @@ pinta();
 (() => {
   const palco = $('#topo .palco'), cv = $('#tinta'), c = cv.getContext('2d'), busto = $('.busto'), halo = $('.halo'), haloImg = $('.halo img');
   const des = new Image(), aro = new Image(); des.src = cel.matches ? 'img/desenho-m.webp' : 'img/desenho.webp'; aro.src = 'img/aro.webp';
-  const VIDA = 3000, curva = gsap.parseEase('power2.in');
+  const VIDA = 1900, curva = gsap.parseEase('power2.in');
   let W, H, k, B, A, p = 0, pts = [], ult = -1e9, sol = 0, vis = true, lx, ly;
   function mede() {
     k = Math.min(devicePixelRatio || 1, 1.5); W = palco.clientWidth; H = palco.clientHeight; cv.width = W * k; cv.height = H * k;
@@ -57,15 +57,15 @@ pinta();
     B = [b.left - r.left, b.top - r.top, b.width, b.height]; A = [a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, a.width];
   }
   addEventListener('resize', mede); busto.addEventListener('load', mede); addEventListener('load', mede); mede();
-  // jato de fat cap: traço gordo, miolo carregado e névoa curta na borda. 3 desenhos x 6 fases, da tinta fresca até sumir em grão
+  // jato de spray: miolo cheio e borda de pontinhos. 3 desenhos x 6 fases, da tinta fresca até sumir em grão
   const FASES = 6, LADO = 440, jatos = [0, 1, 2].map(() => {
     const M = LADO / 2, grao = Array.from({ length: 3400 }, (_, i) => {
-      const a = Math.random() * 6.283, longe = i % 110 === 0, d = longe ? .82 + Math.random() * .16 : Math.min(.97, .7 + (Math.random() + Math.random() + Math.random() - 1.5) * .2);
-      return [M + Math.cos(a) * d * M, M + Math.sin(a) * d * M, longe ? 1.2 + Math.random() * 1.8 : .5 + Math.random() * .9];
+      const a = Math.random() * 6.283, longe = i % 26 === 0, d = longe ? .5 + Math.random() * .48 : Math.min(.97, .3 + Math.abs(Math.random() + Math.random() + Math.random() - 1.5) * .46);
+      return [M + Math.cos(a) * d * M, M + Math.sin(a) * d * M, longe ? 1.4 + Math.random() * 2.4 : .6 + Math.random() * 1.1];
     });
     return Array.from({ length: FASES }, (_, f) => {
       const v = document.createElement('canvas'), g = v.getContext('2d'), q = 1 - f / FASES; v.width = v.height = LADO;
-      const m = g.createRadialGradient(M, M, 0, M, M, M * (.3 + .5 * q)); m.addColorStop(0, '#5CC8FF'); m.addColorStop(.78, '#5CC8FF'); m.addColorStop(1, '#5CC8FF00');
+      const m = g.createRadialGradient(M, M, 0, M, M, M * (.2 + .36 * q)); m.addColorStop(0, '#5CC8FF'); m.addColorStop(.62, '#5CC8FF'); m.addColorStop(1, '#5CC8FF00');
       if (f < FASES - 1) { g.fillStyle = m; g.fillRect(0, 0, LADO, LADO); }
       g.fillStyle = '#5CC8FF'; g.beginPath();
       for (const [x, y, r] of grao.slice(0, grao.length * q * q)) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
@@ -73,30 +73,25 @@ pinta();
     });
   });
   const jato = (x, y, r, n, giro, fase) => { c.save(); c.translate(x, y); c.rotate(giro); c.drawImage(jatos[n % 3][fase], -r, -r, r * 2, r * 2); c.restore(); };
-  let pingos = [], cont = 0, para = 0, rp = 100;
+  let pingos = [], cont = 0;
   const poe = (x, y, r) => {
-    const R = r * 1.2; pts.push({ x, y, r: R, t: performance.now(), n: cont++, g: Math.random() * 6.283 });
-    if (Math.random() < .34) escorre(x, y, R);
+    const t = performance.now(); pts.push({ x, y, r: r * 1.45, t, n: cont++, g: Math.random() * 6.283 });
+    // de vez em quando a tinta acumula e escorre
+    if (!calmo && pingos.length < 24 && Math.random() < .5) pingos.push({ x: x + (Math.random() - .5) * r * .9, y: y + r * .4, l: r * (1.1 + Math.random() * 1.6), w: 3 + Math.random() * 5, t });
   };
-  // tinta demais escorre: sai de dentro do traço, desce devagar e para com a gota na ponta
-  function escorre(x, y, R) {
-    if (calmo || pingos.length > 30) return;
-    const px = x + (Math.random() - .5) * R * 1.1; if (pingos.some(q => Math.abs(q.x - px) < R * .13)) return;
-    pingos.push({ x: px, y: y + R * .3, l: R * (.7 + Math.random() ** 1.6 * 2.3), w: R * (.016 + Math.random() * .026), d: 1500 + Math.random() * 1500, t: performance.now() });
-  }
   palco.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
-    const r = palco.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, d = lx === undefined ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(8, Math.ceil(d / 46) || 1);
-    if (d < 34 && performance.now() - ult < 80) return; // mouse lento não empilha jato
+    const r = palco.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, d = lx === undefined ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(8, Math.ceil(d / 36) || 1);
+    if (d < 28 && performance.now() - ult < 80) return; // mouse lento não empilha jato
     for (let i = 1; i <= n; i++) poe(d ? lx + (x - lx) * i / n : x, d ? ly + (y - ly) * i / n : y, Math.min(W * .11, 150) * (.8 + Math.random() * .35));
-    lx = x; ly = y; ult = performance.now(); rp = Math.min(W * .11, 150);
+    lx = x; ly = y; ult = performance.now();
   });
   // no celular o dedo faz o papel do mouse, até enquanto a página rola
   const dedo = e => {
     const r = palco.getBoundingClientRect(), q = e.touches[0], x = q.clientX - r.left, y = q.clientY - r.top, ini = e.type === 'touchstart', d = ini ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(8, Math.ceil(d / 24) || 1);
     if (!ini && d < 18 && performance.now() - ult < 80) return;
     for (let i = 1; i <= n; i++) poe(d ? lx + (x - lx) * i / n : x, d ? ly + (y - ly) * i / n : y, Math.min(W * .2, 130) * (.8 + Math.random() * .35));
-    lx = x; ly = y; ult = performance.now(); rp = Math.min(W * .2, 130);
+    lx = x; ly = y; ult = performance.now();
   };
   palco.addEventListener('touchstart', dedo, { passive: true }); palco.addEventListener('touchmove', dedo, { passive: true });
   new IntersectionObserver(([e]) => vis = e.isIntersecting).observe(palco);
@@ -108,26 +103,24 @@ pinta();
     // na rolagem o Greg vem pra frente e a coroa quase não sai do lugar: é a diferença que dá o 3D
     const z = calmo ? 1 : 1 + p * .14, zh = calmo ? 1 : 1 + p * .03;
     busto.style.transform = `translateX(-50%) scale(${z})`; halo.style.transform = `translate(-50%,50%) scale(${zh})`;
-    // mouse parado = lata apertada no mesmo lugar: a tinta acumula e escorre
-    if (!calmo && lx !== undefined && t - ult > 110 && t - ult < 1500 && t - para > 170 && p < .3) { para = t; pts.push({ x: lx, y: ly, r: rp * 1.2, t, n: cont++, g: Math.random() * 6.283 }); escorre(lx, ly, rp * 1.2); }
     // sem mouse em cima, a mancha passeia sozinha pelo rosto
     if (!calmo && t - ult > 1800 && p < .05 && t - sol > 45) { sol = t; const s = t / 1000; poe(B[0] + B[2] * (.5 + .13 * Math.sin(s * 1.1)), B[1] + B[3] * (.4 + .2 * Math.sin(s * .8 + 1)), B[2] * (.085 + .02 * Math.sin(s * 3))); }
     c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
     pts = pts.filter(q => t - q.t < VIDA);
     const cheio = curva(Math.min(1, p / .85));
-    pingos = pingos.filter(q => t - q.t < 3700);
+    pingos = pingos.filter(q => t - q.t < VIDA * 1.25);
     if (!pts.length && !pingos.length && !cheio) return;
     c.fillStyle = '#5CC8FF'; c.beginPath();
     if (cheio) { const x = B[0] + B[2] / 2, y = B[1] + B[3] * .4, r = cheio * Math.hypot(W, H); c.arc(x, y, r, 0, 7); c.fill();
       // a borda do azul que cresce na rolagem também é spray
       const s = Math.min(230, r * .6), N = 44; for (let i = 0; i < N; i++) { const a = i / N * 6.283, jx = x + Math.cos(a) * r, jy = y + Math.sin(a) * r; if (jx > -s && jx < W + s && jy > -s && jy < H + s) jato(jx, jy, s * (.8 + (i * 7 % 5) * .08), i, i * 2.4, 0); }
     }
-    for (const q of pts) { const i = Math.max(0, t - q.t); jato(q.x, q.y, q.r * (.55 + .45 * Math.min(1, i / 110)), q.n, q.g, Math.min(FASES - 1, Math.floor(Math.max(0, i / VIDA - .42) / .58 * FASES))); }
+    for (const q of pts) { const i = Math.max(0, t - q.t); jato(q.x, q.y, q.r * (.55 + .45 * Math.min(1, i / 110)), q.n, q.g, Math.min(FASES - 1, Math.floor(Math.max(0, i / VIDA - .3) / .7 * FASES))); }
+    c.strokeStyle = '#5CC8FF'; c.lineCap = 'round';
     for (const q of pingos) {
-      const i = t - q.t, desce = 1 - Math.pow(1 - Math.min(1, i / q.d), 2.2), seca = Math.max(0, (i - 1700) / 2000), abre = Math.max(0, 1 - seca * 3.5), y1 = q.y + q.l * desce, y0 = q.y + (y1 - q.y) * seca, w = q.w * (1 - seca * .55), g = w * 1.45, boca = Math.min(w * 9, (y1 - y0) * .6);
-      c.beginPath(); c.moveTo(q.x - w * 2.2 * abre, y0); c.quadraticCurveTo(q.x - w, y0 + boca * .4, q.x - w, y0 + boca); c.lineTo(q.x - w * .85, y1 - g * 2);
-      c.quadraticCurveTo(q.x - g, y1 - g, q.x - g, y1); c.arc(q.x, y1, g, Math.PI, 0, true); c.quadraticCurveTo(q.x + g, y1 - g, q.x + w * .85, y1 - g * 2);
-      c.lineTo(q.x + w, y0 + boca); c.quadraticCurveTo(q.x + w, y0 + boca * .4, q.x + w * 2.2 * abre, y0); c.fill();
+      const i = (t - q.t) / VIDA, desce = 1 - Math.pow(1 - Math.min(1, i / .8), 3), seca = Math.max(0, (i - .75) / .5), y1 = q.y + q.l * desce, y0 = q.y + (y1 - q.y) * seca;
+      c.lineWidth = q.w * (1 - seca * .6); c.beginPath(); c.moveTo(q.x, y0); c.lineTo(q.x, y1); c.stroke();
+      c.beginPath(); c.arc(q.x, y1, q.w * .85 * (1 - seca), 0, 7); c.fill();
     }
     c.globalCompositeOperation = 'source-atop';
     if (aro.naturalWidth) { c.save(); c.translate(A[0], A[1]); c.rotate(ang * Math.PI / 180); c.scale(zh, zh); c.drawImage(aro, -A[2] / 2, -A[2] / 2, A[2], A[2]); c.restore(); }
