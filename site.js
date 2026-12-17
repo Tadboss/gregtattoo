@@ -48,7 +48,7 @@ pinta();
 (() => {
   const palco = $('#topo .palco'), cv = $('#tinta'), c = cv.getContext('2d'), busto = $('.busto'), halo = $('.halo'), haloImg = $('.halo img');
   const des = new Image(), aro = new Image(); des.src = cel.matches ? 'img/desenho-m.webp' : 'img/desenho.webp'; aro.src = 'img/aro.webp';
-  const VIDA = 1100, curva = gsap.parseEase('power2.in');
+  const VIDA = 1900, curva = gsap.parseEase('power2.in');
   let W, H, k, B, A, p = 0, pts = [], ult = -1e9, sol = 0, vis = true, lx, ly;
   function mede() {
     k = Math.min(devicePixelRatio || 1, 1.5); W = palco.clientWidth; H = palco.clientHeight; cv.width = W * k; cv.height = H * k;
@@ -57,16 +57,39 @@ pinta();
     B = [b.left - r.left, b.top - r.top, b.width, b.height]; A = [a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, a.width];
   }
   addEventListener('resize', mede); busto.addEventListener('load', mede); addEventListener('load', mede); mede();
-  const poe = (x, y, r) => pts.push({ x, y, r, t: performance.now() });
+  // jato de spray: miolo cheio e borda de pontinhos. 3 desenhos x 6 fases, da tinta fresca até sumir em grão
+  const FASES = 6, LADO = 440, jatos = [0, 1, 2].map(() => {
+    const M = LADO / 2, grao = Array.from({ length: 3400 }, (_, i) => {
+      const a = Math.random() * 6.283, longe = i % 26 === 0, d = longe ? .5 + Math.random() * .48 : Math.min(.97, .3 + Math.abs(Math.random() + Math.random() + Math.random() - 1.5) * .46);
+      return [M + Math.cos(a) * d * M, M + Math.sin(a) * d * M, longe ? 1.4 + Math.random() * 2.4 : .6 + Math.random() * 1.1];
+    });
+    return Array.from({ length: FASES }, (_, f) => {
+      const v = document.createElement('canvas'), g = v.getContext('2d'), q = 1 - f / FASES; v.width = v.height = LADO;
+      const m = g.createRadialGradient(M, M, 0, M, M, M * (.2 + .36 * q)); m.addColorStop(0, '#5CC8FF'); m.addColorStop(.62, '#5CC8FF'); m.addColorStop(1, '#5CC8FF00');
+      if (f < FASES - 1) { g.fillStyle = m; g.fillRect(0, 0, LADO, LADO); }
+      g.fillStyle = '#5CC8FF'; g.beginPath();
+      for (const [x, y, r] of grao.slice(0, grao.length * q * q)) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
+      g.fill(); return v;
+    });
+  });
+  const jato = (x, y, r, n, giro, fase) => { c.save(); c.translate(x, y); c.rotate(giro); c.drawImage(jatos[n % 3][fase], -r, -r, r * 2, r * 2); c.restore(); };
+  let pingos = [], cont = 0;
+  const poe = (x, y, r) => {
+    const t = performance.now(); pts.push({ x, y, r: r * 1.45, t, n: cont++, g: Math.random() * 6.283 });
+    // de vez em quando a tinta acumula e escorre
+    if (!calmo && pingos.length < 9 && Math.random() < .13) pingos.push({ x: x + (Math.random() - .5) * r * .9, y: y + r * .35, l: r * (.7 + Math.random() * 1.1), w: 2.5 + Math.random() * 3.5, t });
+  };
   palco.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
-    const r = palco.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, d = lx === undefined ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(12, Math.ceil(d / 22) || 1);
+    const r = palco.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, d = lx === undefined ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(8, Math.ceil(d / 36) || 1);
+    if (d < 28 && performance.now() - ult < 80) return; // mouse lento não empilha jato
     for (let i = 1; i <= n; i++) poe(d ? lx + (x - lx) * i / n : x, d ? ly + (y - ly) * i / n : y, Math.min(W * .11, 150) * (.8 + Math.random() * .35));
     lx = x; ly = y; ult = performance.now();
   });
   // no celular o dedo faz o papel do mouse, até enquanto a página rola
   const dedo = e => {
-    const r = palco.getBoundingClientRect(), q = e.touches[0], x = q.clientX - r.left, y = q.clientY - r.top, ini = e.type === 'touchstart', d = ini ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(12, Math.ceil(d / 14) || 1);
+    const r = palco.getBoundingClientRect(), q = e.touches[0], x = q.clientX - r.left, y = q.clientY - r.top, ini = e.type === 'touchstart', d = ini ? 0 : Math.hypot(x - lx, y - ly), n = Math.min(8, Math.ceil(d / 24) || 1);
+    if (!ini && d < 18 && performance.now() - ult < 80) return;
     for (let i = 1; i <= n; i++) poe(d ? lx + (x - lx) * i / n : x, d ? ly + (y - ly) * i / n : y, Math.min(W * .2, 130) * (.8 + Math.random() * .35));
     lx = x; ly = y; ult = performance.now();
   };
@@ -85,11 +108,21 @@ pinta();
     c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
     pts = pts.filter(q => t - q.t < VIDA);
     const cheio = curva(Math.min(1, p / .85));
-    if (!pts.length && !cheio) return;
+    pingos = pingos.filter(q => t - q.t < VIDA * 1.25);
+    if (!pts.length && !pingos.length && !cheio) return;
     c.fillStyle = '#5CC8FF'; c.beginPath();
-    for (const q of pts) { const i = Math.max(0, t - q.t), a = i / VIDA, r = q.r * Math.min(1, i / 90) * (1 - a * a); c.moveTo(q.x + r, q.y); c.arc(q.x, q.y, r, 0, 7); }
-    if (cheio) { const x = B[0] + B[2] / 2, y = B[1] + B[3] * .4, r = cheio * Math.hypot(W, H); c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); }
-    c.fill(); c.globalCompositeOperation = 'source-atop';
+    if (cheio) { const x = B[0] + B[2] / 2, y = B[1] + B[3] * .4, r = cheio * Math.hypot(W, H); c.arc(x, y, r, 0, 7); c.fill();
+      // a borda do azul que cresce na rolagem também é spray
+      const s = Math.min(230, r * .6), N = 44; for (let i = 0; i < N; i++) { const a = i / N * 6.283, jx = x + Math.cos(a) * r, jy = y + Math.sin(a) * r; if (jx > -s && jx < W + s && jy > -s && jy < H + s) jato(jx, jy, s * (.8 + (i * 7 % 5) * .08), i, i * 2.4, 0); }
+    }
+    for (const q of pts) { const i = Math.max(0, t - q.t); jato(q.x, q.y, q.r * (.55 + .45 * Math.min(1, i / 110)), q.n, q.g, Math.min(FASES - 1, Math.floor(Math.max(0, i / VIDA - .3) / .7 * FASES))); }
+    c.strokeStyle = '#5CC8FF'; c.lineCap = 'round';
+    for (const q of pingos) {
+      const i = (t - q.t) / VIDA, desce = 1 - Math.pow(1 - Math.min(1, i / .8), 3), seca = Math.max(0, (i - .75) / .5), y1 = q.y + q.l * desce, y0 = q.y + (y1 - q.y) * seca;
+      c.lineWidth = q.w * (1 - seca * .6); c.beginPath(); c.moveTo(q.x, y0); c.lineTo(q.x, y1); c.stroke();
+      c.beginPath(); c.arc(q.x, y1, q.w * .85 * (1 - seca), 0, 7); c.fill();
+    }
+    c.globalCompositeOperation = 'source-atop';
     if (aro.naturalWidth) { c.save(); c.translate(A[0], A[1]); c.rotate(ang * Math.PI / 180); c.scale(zh, zh); c.drawImage(aro, -A[2] / 2, -A[2] / 2, A[2], A[2]); c.restore(); }
     if (des.naturalWidth) c.drawImage(des, B[0] - B[2] * (z - 1) / 2, B[1] - B[3] * (cel.matches ? .07 : .6) * (z - 1), B[2] * z, B[3] * z);
   });
