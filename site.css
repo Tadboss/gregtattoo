@@ -22,7 +22,7 @@ header>.bt{right:min(var(--lado),32px)}
 header[data-tema=claro]>:first-child{mix-blend-mode:difference}
 header.limpo>:first-child{opacity:0;visibility:hidden}
 header img{width:76px;height:75px}
-header[data-tema=azul] img{filter:invert(1)}
+header[data-tema=azul] img,header[data-tema=tinta] img{filter:invert(1)} /* tinta = topo: preta fixa, porque a inversão em cima do spray azul dava vermelho */
 header[data-tema=azul] .bt{background:#000;color:#fff}
 header[data-tema=escuro] .bt:hover{background:#fff;color:#000}
 header.some .bt{opacity:0;visibility:hidden}
